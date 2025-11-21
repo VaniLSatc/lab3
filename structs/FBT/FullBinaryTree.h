@@ -23,15 +23,24 @@ class Tree {
     void InorderTraverse(TNode*) const;
     void PostorderTraverse(TNode*) const;
 
+    void clearTree(TNode* node);
+    void serializeHelper(ofstream& file, TNode* node) const;
+    TNode* deserializeHelper(ifstream& file);
+
 public:
     Tree(): root(nullptr) {}
-    ~Tree() = default;
+    ~Tree() {
+        clearTree(root);
+    }
 
-    void insertNode(int);
+    bool insertNode(int);
     bool searchNode(int) const;
     bool isFullBinary() const;
     void preOrder() const;
     void inOrder() const;
     void postOrder() const;
+
+    bool serialize(const string& filename) const;
+    bool deserialize(const string& filename);
 };
 

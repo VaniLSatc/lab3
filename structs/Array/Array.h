@@ -1,8 +1,6 @@
 #pragma once
 
 #include <string>
-#include <vector>
-#include <iostream>
 
 using namespace std;
 
@@ -12,8 +10,6 @@ class Array {
     int capacity;
 
     void doubleCapacity();
-    int find(string) const;
-    void clearArray();
 
 public:
     Array(): size(0), capacity(10) {
@@ -23,11 +19,15 @@ public:
         data = new string[capacity];
     }
 
-    int getLength() const;
-    void pushBack(string);
-    void pushByIndex(string, int);
+    int cap() const;
+    int length() const;
+    bool pushBack(string);
+    bool pushByIndex(string, int);
     string getByIndex(int) const;
-    void deleteByIndex(int);
-    void swapByIndex(string, int);
+    bool deleteByIndex(int);
+    bool swapByIndex(string, int);
     void print() const;
+
+    bool serialize(const string& filename) const;
+    bool deserialize(const string& filename);
 };

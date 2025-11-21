@@ -1,10 +1,10 @@
 #include <iostream>
+#include <fstream>
 #include "Array.h"
 
 using namespace std;
 
 
-// Удвоение вместимости массива
 void Array::doubleCapacity() {
     int newCapacity = capacity * 2;
     if (newCapacity == 0) newCapacity = 1;
@@ -18,48 +18,26 @@ void Array::doubleCapacity() {
     capacity = newCapacity;
 }
 
-// Очистка массива
-void Array::clearArray() {
-    delete[] data;
-    data = new string[capacity];
-    size = 0;
+int Array::cap() const {
+    return capacity;
 }
 
-// Поиск элемента
-int Array::find(string value) const {
-    for (int i = 0; i < size; i++) {
-        if (data[i] == value) {
-            return i;
-        }
-    }
-    return -1;
-}
-
-
-
-// Получение длины массива
-int Array::getLength() const  {
+int Array::length() const  {
     return size;
 }
 
-// Добавление элемента в конец массива
-void Array::pushBack(string value) {
+bool Array::pushBack(string value) {
     if (size >= capacity) {
         doubleCapacity();
     }
     data[size] = value;
     size++;
+    return true;
 }
 
-// Добавление элемента по индексу
-void Array::pushByIndex(string value, int index) {
+bool Array::pushByIndex(string value, int index) {
     if (index > size) {
-        cerr << "Указанный индекс превышает размер массива" << endl;
-        return;
-    }
-
-    if (size >= capacity) {
-        doubleCapacity();
+        return false;
     }
 
     for (int i = size; i > index; i--) {
@@ -68,48 +46,96 @@ void Array::pushByIndex(string value, int index) {
 
     data[index] = value;
     size++;
+    if (size >= capacity) {
+        doubleCapacity();
+    }
+
+    return true;
 }
 
 
-// Получение элемента по индексу
 string Array::getByIndex(int index) const {
     if (index >= size || index < 0) {
-        cerr << "Указанный индекс не соответствует требованиям" << endl;
         return "";
     }
     return data[index];
 }
 
-// Удаление элемента по индексу
-void Array::deleteByIndex(int index) {
+bool Array::deleteByIndex(int index) {
     if (index > size) {
-        cerr << "Указанный индекс превышает размер массива" << endl;
-        return;
+        return false;
     }
 
     for (int i = index; i < size - 1; i++) {
         data[i] = data[i + 1];
     }
     size--;
+    return true;
 }
 
-// Замена элемента по индексу
-void Array::swapByIndex(string value, int index) {
+bool Array::swapByIndex(string value, int index) {
     if (index > size) {
-        cerr << "Указанный индекс превышает размер массива" << endl;
-        return;
+        return false;
     }
     data[index] = value;
+    return true;
 }
 
-// Чтение массива
 void Array::print() const {
-    cout << "[";
     for (int i = 0; i < size; i++) {
         cout << data[i];
         if (i < (size - 1)) {
             cout << " ";
         }
     }
-    cout << "]" << endl;
+    cout << endl;
 }
+
+
+bool Array::serialize(const string& filename) const {
+    ofstream file(filename, ios::binary);
+    if (!file.is_open()) {
+        return false;
+    }
+
+    file.write(reinterpret_cast<const char*>(&size), sizeof(size));
+    file.write(reinterpret_cast<const char*>(&capacity), sizeof(capacity));
+
+    for (int i = 0; i < size; i++) {
+        size_t strLength = data[i].length();
+        file.write(reinterpret_cast<const char*>(&strLength), sizeof(strLength));
+
+        file.write(data[i].c_str(), strLength);
+    }
+
+    file.close();
+    return true;
+}
+
+bool Array::deserialize(const string& filename) {
+    ifstream file(filename, ios::binary);
+    if (!file.is_open()) {
+        return false;
+    }
+
+    file.read(reinterpret_cast<char*>(&size), sizeof(size));
+    file.read(reinterpret_cast<char*>(&capacity), sizeof(capacity));
+    delete[] data;
+    data = new string[capacity];
+
+    for (int i = 0; i < size; i++) {
+        size_t strLength;
+        file.read(reinterpret_cast<char*>(&strLength), sizeof(strLength));
+
+        char* buffer = new char[strLength + 1];
+        file.read(buffer, strLength);
+        buffer[strLength] = '\0';
+
+        data[i] = string(buffer);
+        delete[] buffer;
+    }
+
+    file.close();
+    return true;
+}
+

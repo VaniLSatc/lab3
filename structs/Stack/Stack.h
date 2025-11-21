@@ -1,14 +1,13 @@
 #pragma once
 
 #include <string>
-#include <vector>
 
 using namespace std;
 
 struct SNode {
     string val;
     SNode* next;
-    SNode(string x): val(x), next(nullptr) {}
+    SNode(const string& x): val(x), next(nullptr) {}
 };
 
 
@@ -24,4 +23,7 @@ public:
     string pop();
     string top() const;
     void print() const;
+
+    bool serialize(const string& filename) const;
+    bool deserialize(const string& filename);
 };

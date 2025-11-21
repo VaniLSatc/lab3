@@ -1,4 +1,5 @@
 #include <iostream>
+#include <fstream>
 #include "DoublyLinkedList.h"
 
 using namespace std;
@@ -120,7 +121,7 @@ void DoublyLinkedList::deleteTail() {
     LNode* tmp = tail;
     if (head == tail) {
         head = nullptr;
-        tail == nullptr;
+        tail = nullptr;
     } else {
         tail = tail->prev;
         tail->next = nullptr;
@@ -133,11 +134,11 @@ void DoublyLinkedList::deleteTail() {
 void DoublyLinkedList::deleteBefore(string target) {
     LNode* targetNode = searchNode(target);
     if (!targetNode) {
-        cerr << "Заданное значение " << target << " отсутствует в списке" << endl;
+        // cerr << "Заданное значение " << target << " отсутствует в списке" << endl;
         return ;
     }
     if (!targetNode->prev) {
-        cerr << "Перед заданным значением " << target << " отсутствуют узлы. Удаление невозможно" << endl;
+        // cerr << "Перед заданным значением " << target << " отсутствуют узлы. Удаление невозможно" << endl;
         return ;
     }
     
@@ -156,11 +157,11 @@ void DoublyLinkedList::deleteBefore(string target) {
 void DoublyLinkedList::deleteAfter(string target) {
     LNode* targetNode = searchNode(target);
     if (!targetNode) {
-        cerr << "Заданное значение " << target << " отсутствует в списке" << endl;
+        // cerr << "Заданное значение " << target << " отсутствует в списке" << endl;
         return ;
     }
     if (!targetNode->next) {
-        cerr << "После заданного значения " << target << " отсутствуют узлы. Удаление невозможно" << endl;
+        // cerr << "После заданного значения " << target << " отсутствуют узлы. Удаление невозможно" << endl;
         return ;
     }
     
@@ -243,4 +244,64 @@ int DoublyLinkedList::searchByValue(string target) const {
     }
 
     return -1;
+}
+
+
+
+
+bool DoublyLinkedList::serialize(const string& filename) const {
+    ofstream file(filename, ios::binary);
+    if (!file.is_open()) {
+        return false;
+    }
+
+    int count = 0;
+    LNode* current = head;
+    while (current) {
+        count++;
+        current = current->next;
+    }
+
+    file.write(reinterpret_cast<const char*>(&count), sizeof(count));
+
+    current = head;
+    while (current) {
+        size_t strLength = current->val.length();
+        file.write(reinterpret_cast<const char*>(&strLength), sizeof(strLength));
+        file.write(current->val.c_str(), strLength);
+
+        current = current->next;
+    }
+
+    file.close();
+    return true;
+}
+
+bool DoublyLinkedList::deserialize(const string& filename) {
+    ifstream file(filename, ios::binary);
+    if (!file.is_open()) {
+        return false;
+    }
+
+    while (head) {
+        deleteHead();
+    }
+
+    int count;
+    file.read(reinterpret_cast<char*>(&count), sizeof(count));
+
+    for (int i = 0; i < count; i++) {
+        size_t strLength;
+        file.read(reinterpret_cast<char*>(&strLength), sizeof(strLength));
+
+        char* buffer = new char[strLength + 1];
+        file.read(buffer, strLength);
+        buffer[strLength] = '\0';
+
+        insertAtTail(string(buffer));
+        delete[] buffer;
+    }
+
+    file.close();
+    return true;
 }

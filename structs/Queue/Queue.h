@@ -1,7 +1,7 @@
 #pragma once
 
-#include <vector>
 #include <string>
+#include "../../include/nlohmann/json.hpp"
 
 using namespace std;
 
@@ -26,8 +26,11 @@ public:
         clear();
     }
 
-    int getLength() const;
+    int length() const;
     void enqueue(const string&);
     string dequeue();
     void print() const;
+
+    bool serialize(const string& filename) const;
+    bool deserialize(const string& filename);
 };

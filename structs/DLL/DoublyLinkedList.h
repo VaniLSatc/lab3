@@ -34,4 +34,7 @@ public:
     int searchByValue(string) const;
     void print() const;
     void printReverse() const;
+
+    bool serialize(const string& filename) const;
+    bool deserialize(const string& filename);
 };

@@ -1,4 +1,5 @@
 #include <iostream>
+#include <fstream>
 #include "SinglyLinkedList.h"
 
 using namespace std;
@@ -192,7 +193,6 @@ void SinglyLinkedList::print() const {
 // Поиск элемента по значению
 int SinglyLinkedList::searchByValue(string target) const {
     if (!head) {
-        cerr << "Список пустой." << endl;
         return -1;
     }
 
@@ -206,4 +206,62 @@ int SinglyLinkedList::searchByValue(string target) const {
         targetIndex++;
     }
     return -1;
+}
+
+
+bool SinglyLinkedList::serialize(const string& filename) const {
+    ofstream file(filename, ios::binary);
+    if (!file.is_open()) {
+        return false;
+    }
+
+    int count = 0;
+    FNode* current = head;
+    while (current) {
+        count++;
+        current = current->next;
+    }
+
+    file.write(reinterpret_cast<const char*>(&count), sizeof(count));
+
+    current = head;
+    while (current) {
+        size_t strLength = current->val.length();
+        file.write(reinterpret_cast<const char*>(&strLength), sizeof(strLength));
+        file.write(current->val.c_str(), strLength);
+
+        current = current->next;
+    }
+
+    file.close();
+    return true;
+}
+
+bool SinglyLinkedList::deserialize(const string& filename) {
+    ifstream file(filename, ios::binary);
+    if (!file.is_open()) {
+        return false;
+    }
+
+    while (head) {
+        deleteHead();
+    }
+
+    int count;
+    file.read(reinterpret_cast<char*>(&count), sizeof(count));
+
+    for (int i = 0; i < count; i++) {
+        size_t strLength;
+        file.read(reinterpret_cast<char*>(&strLength), sizeof(strLength));
+
+        char* buffer = new char[strLength + 1];
+        file.read(buffer, strLength);
+        buffer[strLength] = '\0';
+
+        insertAtTail(string(buffer));
+        delete[] buffer;
+    }
+
+    file.close();
+    return true;
 }
