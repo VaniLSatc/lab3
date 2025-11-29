@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2025-11-14 19:05:15</td>
+            <td class="headerValue">2025-11-29 20:29:00</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
@@ -70,7 +70,7 @@
 <span id="L8"><span class="lineNum">       8</span>              : struct LNode {</span>
 <span id="L9"><span class="lineNum">       9</span>              :     string val;</span>
 <span id="L10"><span class="lineNum">      10</span>              :     LNode* prev, *next;</span>
-<span id="L11"><span class="lineNum">      11</span> <span class="tlaGNC tlaBgGNC">          28 :     LNode(string x) : val(x), prev(nullptr), next(nullptr) {}</span></span>
+<span id="L11"><span class="lineNum">      11</span> <span class="tlaGNC tlaBgGNC">         102 :     LNode(string x) : val(x), prev(nullptr), next(nullptr) {}</span></span>
 <span id="L12"><span class="lineNum">      12</span>              : };</span>
 <span id="L13"><span class="lineNum">      13</span>              : </span>
 <span id="L14"><span class="lineNum">      14</span>              : class DoublyLinkedList {</span>
@@ -80,7 +80,7 @@
 <span id="L18"><span class="lineNum">      18</span>              :     LNode* searchNode(string) const;</span>
 <span id="L19"><span class="lineNum">      19</span>              : </span>
 <span id="L20"><span class="lineNum">      20</span>              : public:</span>
-<span id="L21"><span class="lineNum">      21</span> <span class="tlaGNC">           7 :     DoublyLinkedList(): head(nullptr), tail(nullptr) {}</span></span>
+<span id="L21"><span class="lineNum">      21</span> <span class="tlaGNC">          11 :     DoublyLinkedList(): head(nullptr), tail(nullptr) {}</span></span>
 <span id="L22"><span class="lineNum">      22</span>              :     ~DoublyLinkedList() = default;</span>
 <span id="L23"><span class="lineNum">      23</span>              : </span>
 <span id="L24"><span class="lineNum">      24</span>              :     void insertAtHead(string);</span>
@@ -96,7 +96,10 @@
 <span id="L34"><span class="lineNum">      34</span>              :     int searchByValue(string) const;</span>
 <span id="L35"><span class="lineNum">      35</span>              :     void print() const;</span>
 <span id="L36"><span class="lineNum">      36</span>              :     void printReverse() const;</span>
-<span id="L37"><span class="lineNum">      37</span>              : };</span>
+<span id="L37"><span class="lineNum">      37</span>              : </span>
+<span id="L38"><span class="lineNum">      38</span>              :     bool serialize(const string&amp; filename) const;</span>
+<span id="L39"><span class="lineNum">      39</span>              :     bool deserialize(const string&amp; filename);</span>
+<span id="L40"><span class="lineNum">      40</span>              : };</span>
         </pre>
               </td>
             </tr>
