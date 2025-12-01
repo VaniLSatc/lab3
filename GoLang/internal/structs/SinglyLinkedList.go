@@ -1,7 +1,12 @@
 package structs
 
 import (
+	"bytes"
+	"encoding/binary"
+	"encoding/json"
 	"fmt"
+	"io"
+	"os"
 	"strings"
 )
 
@@ -274,4 +279,181 @@ func (s *SinglyLinkedList) ToSlice() []string {
 
 func (s *SinglyLinkedList) Clear() {
 	s.head = nil
+}
+
+// MarshalJSON реализует интерфейс json.Marshaler
+func (s *SinglyLinkedList) MarshalJSON() ([]byte, error) {
+	type LinkedListJSON struct {
+		Elements []string `json:"elements"`
+		Size     int      `json:"size"`
+		Head     string   `json:"head,omitempty"`
+		Tail     string   `json:"tail,omitempty"`
+	}
+
+	// Получаем все элементы
+	elements := s.ToSlice()
+
+	// Получаем хвост (последний элемент)
+	var tail string
+	if len(elements) > 0 {
+		tail = elements[len(elements)-1]
+	}
+
+	linkedListJSON := LinkedListJSON{
+		Elements: elements,
+		Size:     s.Length(),
+	}
+
+	if s.head != nil {
+		linkedListJSON.Head = s.head.val
+		linkedListJSON.Tail = tail
+	}
+
+	return json.Marshal(linkedListJSON)
+}
+
+// UnmarshalJSON реализует интерфейс json.Unmarshaler
+func (s *SinglyLinkedList) UnmarshalJSON(data []byte) error {
+	type LinkedListJSON struct {
+		Elements []string `json:"elements"`
+		Size     int      `json:"size"`
+		Head     string   `json:"head,omitempty"`
+		Tail     string   `json:"tail,omitempty"`
+	}
+
+	var linkedListJSON LinkedListJSON
+	if err := json.Unmarshal(data, &linkedListJSON); err != nil {
+		return err
+	}
+
+	// Очищаем список и добавляем элементы по порядку
+	s.Clear()
+	for _, elem := range linkedListJSON.Elements {
+		s.InsertAtTail(elem)
+	}
+
+	return nil
+}
+
+// ToJSON сериализует список в JSON строку
+func (s *SinglyLinkedList) ToJSON() (string, error) {
+	bytes, err := json.Marshal(s)
+	if err != nil {
+		return "", err
+	}
+	return string(bytes), nil
+}
+
+// FromJSON десериализует JSON строку в список
+func (s *SinglyLinkedList) FromJSON(jsonStr string) error {
+	return json.Unmarshal([]byte(jsonStr), s)
+}
+
+// SaveToJSON сохраняет список в JSON файл
+func (s *SinglyLinkedList) SaveToJSON(filename string) error {
+	file, err := os.Create(filename)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	encoder := json.NewEncoder(file)
+	encoder.SetIndent("", "    ")
+	return encoder.Encode(s)
+}
+
+// LoadFromJSON загружает список из JSON файла
+func (s *SinglyLinkedList) LoadFromJSON(filename string) error {
+	file, err := os.Open(filename)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	decoder := json.NewDecoder(file)
+	return decoder.Decode(s)
+}
+
+// ToBinary сериализует список в бинарный формат
+func (s *SinglyLinkedList) ToBinary() ([]byte, error) {
+	var buf bytes.Buffer
+
+	// 1. Записываем размер списка
+	size := int32(s.Length())
+	if err := binary.Write(&buf, binary.LittleEndian, size); err != nil {
+		return nil, fmt.Errorf("ошибка записи размера списка: %w", err)
+	}
+
+	// 2. Записываем каждый элемент (в порядке от head к tail)
+	current := s.head
+	for current != nil {
+		strBytes := []byte(current.val)
+		strLen := int32(len(strBytes))
+
+		// Записываем длину строки
+		if err := binary.Write(&buf, binary.LittleEndian, strLen); err != nil {
+			return nil, fmt.Errorf("ошибка записи длины строки: %w", err)
+		}
+
+		// Записываем байты строки
+		if _, err := buf.Write(strBytes); err != nil {
+			return nil, fmt.Errorf("ошибка записи данных строки: %w", err)
+		}
+
+		current = current.next
+	}
+
+	return buf.Bytes(), nil
+}
+
+// FromBinary десериализует список из бинарного формата
+func (s *SinglyLinkedList) FromBinary(data []byte) error {
+	buf := bytes.NewReader(data)
+
+	// 1. Считываем размер списка
+	var size int32
+	if err := binary.Read(buf, binary.LittleEndian, &size); err != nil {
+		return fmt.Errorf("ошибка чтения размера списка: %w", err)
+	}
+
+	// 2. Очищаем текущий список
+	s.Clear()
+
+	// 3. Считываем каждый элемент
+	for i := 0; i < int(size); i++ {
+		// Считываем длину строки
+		var strLen int32
+		if err := binary.Read(buf, binary.LittleEndian, &strLen); err != nil {
+			return fmt.Errorf("ошибка чтения длины строки %d: %w", i, err)
+		}
+
+		// Считываем байты строки
+		strBytes := make([]byte, strLen)
+		if _, err := io.ReadFull(buf, strBytes); err != nil {
+			return fmt.Errorf("ошибка чтения данных строки %d: %w", i, err)
+		}
+
+		// Добавляем элемент в конец списка
+		s.InsertAtTail(string(strBytes))
+	}
+
+	return nil
+}
+
+// SaveToBinary сохраняет список в бинарный файл
+func (s *SinglyLinkedList) SaveToBinary(filename string) error {
+	data, err := s.ToBinary()
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(filename, data, 0644)
+}
+
+// LoadFromBinary загружает список из бинарного файла
+func (s *SinglyLinkedList) LoadFromBinary(filename string) error {
+	data, err := os.ReadFile(filename)
+	if err != nil {
+		return err
+	}
+	return s.FromBinary(data)
 }

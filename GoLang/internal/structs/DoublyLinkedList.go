@@ -1,7 +1,12 @@
 package structs
 
 import (
+	"bytes"
+	"encoding/binary"
+	"encoding/json"
 	"fmt"
+	"io"
+	"os"
 	"strings"
 )
 
@@ -346,4 +351,174 @@ func (d *DoublyLinkedList) ToSliceReverse() []string {
 func (d *DoublyLinkedList) Clear() {
 	d.head = nil
 	d.tail = nil
+}
+
+// MarshalJSON реализует интерфейс json.Marshaler
+func (d *DoublyLinkedList) MarshalJSON() ([]byte, error) {
+	type LinkedListJSON struct {
+		Elements []string `json:"elements"`
+		Size     int      `json:"size"`
+		Head     string   `json:"head,omitempty"`
+		Tail     string   `json:"tail,omitempty"`
+	}
+
+	elements := d.ToSlice()
+	linkedListJSON := LinkedListJSON{
+		Elements: elements,
+		Size:     d.Length(),
+	}
+
+	if d.head != nil {
+		linkedListJSON.Head = d.head.val
+	}
+	if d.tail != nil {
+		linkedListJSON.Tail = d.tail.val
+	}
+
+	return json.Marshal(linkedListJSON)
+}
+
+// UnmarshalJSON реализует интерфейс json.Unmarshaler
+func (d *DoublyLinkedList) UnmarshalJSON(data []byte) error {
+	type LinkedListJSON struct {
+		Elements []string `json:"elements"`
+		Size     int      `json:"size"`
+		Head     string   `json:"head,omitempty"`
+		Tail     string   `json:"tail,omitempty"`
+	}
+
+	var linkedListJSON LinkedListJSON
+	if err := json.Unmarshal(data, &linkedListJSON); err != nil {
+		return err
+	}
+
+	d.Clear()
+	for _, elem := range linkedListJSON.Elements {
+		d.InsertAtTail(elem)
+	}
+
+	return nil
+}
+
+// ToJSON сериализует список в JSON строку
+func (d *DoublyLinkedList) ToJSON() (string, error) {
+	bytes, err := json.Marshal(d)
+	if err != nil {
+		return "", err
+	}
+	return string(bytes), nil
+}
+
+// FromJSON десериализует JSON строку в список
+func (d *DoublyLinkedList) FromJSON(jsonStr string) error {
+	return json.Unmarshal([]byte(jsonStr), d)
+}
+
+// SaveToJSON сохраняет список в JSON файл
+func (d *DoublyLinkedList) SaveToJSON(filename string) error {
+	file, err := os.Create(filename)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	encoder := json.NewEncoder(file)
+	encoder.SetIndent("", "    ")
+	return encoder.Encode(d)
+}
+
+// LoadFromJSON загружает список из JSON файла
+func (d *DoublyLinkedList) LoadFromJSON(filename string) error {
+	file, err := os.Open(filename)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	decoder := json.NewDecoder(file)
+	return decoder.Decode(d)
+}
+
+// ToBinary сериализует список в бинарный формат
+func (d *DoublyLinkedList) ToBinary() ([]byte, error) {
+	var buf bytes.Buffer
+
+	// 1. Записываем размер списка
+	size := int32(d.Length())
+	if err := binary.Write(&buf, binary.LittleEndian, size); err != nil {
+		return nil, fmt.Errorf("ошибка записи размера списка: %w", err)
+	}
+
+	// 2. Записываем каждый элемент (в порядке от head к tail)
+	current := d.head
+	for current != nil {
+		strBytes := []byte(current.val)
+		strLen := int32(len(strBytes))
+
+		// Записываем длину строки
+		if err := binary.Write(&buf, binary.LittleEndian, strLen); err != nil {
+			return nil, fmt.Errorf("ошибка записи длины строки: %w", err)
+		}
+
+		// Записываем байты строки
+		if _, err := buf.Write(strBytes); err != nil {
+			return nil, fmt.Errorf("ошибка записи данных строки: %w", err)
+		}
+
+		current = current.next
+	}
+
+	return buf.Bytes(), nil
+}
+
+// FromBinary десериализует список из бинарного формата
+func (d *DoublyLinkedList) FromBinary(data []byte) error {
+	buf := bytes.NewReader(data)
+
+	// 1. Считываем размер списка
+	var size int32
+	if err := binary.Read(buf, binary.LittleEndian, &size); err != nil {
+		return fmt.Errorf("ошибка чтения размера списка: %w", err)
+	}
+
+	// 2. Очищаем текущий список
+	d.Clear()
+
+	// 3. Считываем каждый элемент
+	for i := 0; i < int(size); i++ {
+		// Считываем длину строки
+		var strLen int32
+		if err := binary.Read(buf, binary.LittleEndian, &strLen); err != nil {
+			return fmt.Errorf("ошибка чтения длины строки %d: %w", i, err)
+		}
+
+		// Считываем байты строки
+		strBytes := make([]byte, strLen)
+		if _, err := io.ReadFull(buf, strBytes); err != nil {
+			return fmt.Errorf("ошибка чтения данных строки %d: %w", i, err)
+		}
+
+		// Добавляем элемент в конец списка
+		d.InsertAtTail(string(strBytes))
+	}
+
+	return nil
+}
+
+// SaveToBinary сохраняет список в бинарный файл
+func (d *DoublyLinkedList) SaveToBinary(filename string) error {
+	data, err := d.ToBinary()
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(filename, data, 0644)
+}
+
+// LoadFromBinary загружает список из бинарного файла
+func (d *DoublyLinkedList) LoadFromBinary(filename string) error {
+	data, err := os.ReadFile(filename)
+	if err != nil {
+		return err
+	}
+	return d.FromBinary(data)
 }
