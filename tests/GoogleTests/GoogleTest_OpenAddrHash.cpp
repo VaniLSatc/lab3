@@ -122,7 +122,6 @@ TEST_F(OpenAddressingTest, SerializeDeserializeTest) {
     OpenAddrHash loaded;
     EXPECT_TRUE(loaded.deserialize("test_openaddr.bin"));
 
-    // Проверяем данные с проверкой на nullptr
     HashEntry* moscow = original.get("moscow");
     HashEntry* loadedMoscow = loaded.get("moscow");
     ASSERT_NE(moscow, nullptr);

@@ -4,6 +4,7 @@
 
 BOOST_AUTO_TEST_SUITE(OpenAddressingTests)
 
+// Тест на операции с пустой таблицей
 BOOST_AUTO_TEST_CASE(EmptyTableOperations) {
     OpenAddrHash oah(5);
 
@@ -11,6 +12,8 @@ BOOST_AUTO_TEST_CASE(EmptyTableOperations) {
     BOOST_CHECK_NO_THROW(oah.remove("1"));
 }
 
+
+// Тест на базовые операции добавления и получения
 BOOST_AUTO_TEST_CASE(BasicPutAndGet) {
     OpenAddrHash oah(10);
 
@@ -24,6 +27,8 @@ BOOST_AUTO_TEST_CASE(BasicPutAndGet) {
     BOOST_CHECK(entry->status == HashStatus::TAKEN);
 }
 
+
+// Тест на переполнение таблицы
 BOOST_AUTO_TEST_CASE(OverflowTest) {
     OpenAddrHash oah(3);
     oah.put("1", "100");
@@ -37,6 +42,8 @@ BOOST_AUTO_TEST_CASE(OverflowTest) {
     }
 }
 
+
+// Тест на получение несуществующего элемента
 BOOST_AUTO_TEST_CASE(GetNonExistent) {
     OpenAddrHash oah(10);
     oah.put("apple", "100");
@@ -45,6 +52,8 @@ BOOST_AUTO_TEST_CASE(GetNonExistent) {
     BOOST_CHECK(entry == nullptr);
 }
 
+
+// Тест на обновление значения существующего ключа
 BOOST_AUTO_TEST_CASE(UpdateValue) {
     OpenAddrHash oah;
     oah.put("apple", "100");
@@ -55,6 +64,8 @@ BOOST_AUTO_TEST_CASE(UpdateValue) {
     BOOST_CHECK_EQUAL(entry->value, "200");
 }
 
+
+// Тест на обработку коллизий
 BOOST_AUTO_TEST_CASE(CollisionsTests) {
     OpenAddrHash oah(5);
 
@@ -78,6 +89,8 @@ BOOST_AUTO_TEST_CASE(CollisionsTests) {
     BOOST_CHECK(entry15 == nullptr);
 }
 
+
+// Тест на повторное использование удаленных ячеек
 BOOST_AUTO_TEST_CASE(PutIntoDeletedSlot) {
     OpenAddrHash oah(3);
 
@@ -94,6 +107,8 @@ BOOST_AUTO_TEST_CASE(PutIntoDeletedSlot) {
     BOOST_CHECK(entry);
 }
 
+
+// Тест на вывод содержимого таблицы
 BOOST_AUTO_TEST_CASE(PrintTest) {
     OpenAddrHash oah(5);
 
@@ -107,6 +122,8 @@ BOOST_AUTO_TEST_CASE(PrintTest) {
     BOOST_CHECK_NO_THROW(oah.print());
 }
 
+
+// Тест на сериализацию и десериализацию
 BOOST_AUTO_TEST_CASE(SerializeDeserializeTest) {
     OpenAddrHash original(10);
     BOOST_CHECK(original.put("moscow", "russia"));
@@ -119,7 +136,6 @@ BOOST_AUTO_TEST_CASE(SerializeDeserializeTest) {
     OpenAddrHash loaded;
     BOOST_CHECK(loaded.deserialize("test_openaddr.bin"));
 
-    // Проверяем данные с проверкой на nullptr
     HashEntry* moscow = original.get("moscow");
     HashEntry* loadedMoscow = loaded.get("moscow");
     BOOST_REQUIRE_NE(moscow, nullptr);

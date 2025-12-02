@@ -5,6 +5,7 @@
 
 
 TEST_CASE("Chaining Hash Tests", "[chaining_hash]") {
+    // Тест на добавление элементов
     SECTION("PutTest") {
         ChainingHash ch;
 
@@ -15,6 +16,7 @@ TEST_CASE("Chaining Hash Tests", "[chaining_hash]") {
         REQUIRE(ch.put("2", "update"));
     }
 
+    // Тест на получение элементов
     SECTION("GetTest") {
         ChainingHash ch;
         REQUIRE(ch.get("1") == nullptr);
@@ -25,6 +27,7 @@ TEST_CASE("Chaining Hash Tests", "[chaining_hash]") {
         REQUIRE(*val == "one");
     }
 
+    // Тест на удаление элементов
     SECTION("RemoveTest") {
         ChainingHash ch(3);
         ch.put("1", "one");
@@ -44,6 +47,7 @@ TEST_CASE("Chaining Hash Tests", "[chaining_hash]") {
         REQUIRE(ch.get("21") == nullptr);
     }
 
+    // Тест на вывод содержимого таблицы
     SECTION("PrintTest") {
         ChainingHash oah;
         REQUIRE_NOTHROW(oah.print());
@@ -59,6 +63,7 @@ TEST_CASE("Chaining Hash Tests", "[chaining_hash]") {
         REQUIRE_NOTHROW(smallTable.print());
     }
 
+    // Тесты на создание таблиц с разной вместимостью, обновление существующих ключей, удаление элементов с коллизиями
     SECTION("AdditionalTests") {
         {
             ChainingHash defaultTable;
@@ -89,6 +94,7 @@ TEST_CASE("Chaining Hash Tests", "[chaining_hash]") {
         REQUIRE(collisionTable.get("4") == nullptr);
     }
 
+    // Тест на сериализацию и десериализацию
     SECTION("SerializeDeserializeTest") {
         ChainingHash original;
         original.put("apple", "red");
@@ -101,13 +107,13 @@ TEST_CASE("Chaining Hash Tests", "[chaining_hash]") {
         ChainingHash loaded;
         REQUIRE(loaded.deserialize("test_chaining.bin"));
 
-        // Проверяем данные
         REQUIRE(*original.get("apple") == *loaded.get("apple"));
         REQUIRE(*original.get("banana") == *loaded.get("banana"));
         REQUIRE(*original.get("grape") == *loaded.get("grape"));
         REQUIRE(*original.get("lemon") == *loaded.get("lemon"));
     }
 
+    // Тест на сериализацию и десериализацию пустой таблицы
     SECTION("SerializeDeserializeEmptyTest") {
         ChainingHash empty;
         REQUIRE(empty.serialize("empty_chaining.bin"));
@@ -117,8 +123,9 @@ TEST_CASE("Chaining Hash Tests", "[chaining_hash]") {
         REQUIRE(loadedEmpty.get("anything") == nullptr);
     }
 
+    // Тест на сериализацию и десериализацию таблицы с коллизиями
     SECTION("SerializeDeserializeWithCollisionsTest") {
-        ChainingHash table(3); // Маленькая capacity для создания коллизий
+        ChainingHash table(3);
         table.put("cat", "animal");
         table.put("dog", "pet");
         table.put("bird", "fly");

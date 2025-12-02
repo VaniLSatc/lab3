@@ -4,6 +4,8 @@
 
 BOOST_AUTO_TEST_SUITE(ArrayTests)
 
+
+// Тест на основные операции: добавление в конец и удаление по индексу
 BOOST_AUTO_TEST_CASE(PushBackDeleteTest) {
     Array arr;
     arr.pushBack("1");
@@ -19,6 +21,8 @@ BOOST_AUTO_TEST_CASE(PushBackDeleteTest) {
     BOOST_CHECK(!arr.deleteByIndex(5));
 }
 
+
+// Тест на автоматическое увеличение емкости
 BOOST_AUTO_TEST_CASE(DoubleCapacityTest) {
     Array arr(3);
     arr.pushBack("1");
@@ -33,6 +37,8 @@ BOOST_AUTO_TEST_CASE(DoubleCapacityTest) {
     BOOST_CHECK_LE(arr.length(), arr.cap());
 }
 
+
+// Тест на вставку элемента по индексу
 BOOST_AUTO_TEST_CASE(PushByIndexTest) {
     Array arr(5);
     OutputRedirect redirect;
@@ -47,6 +53,8 @@ BOOST_AUTO_TEST_CASE(PushByIndexTest) {
     BOOST_CHECK_LE(arr.length(), arr.cap());
 }
 
+
+// Тест на операции с индексами: замена элемента, получение элемента и вывод на печать
 BOOST_AUTO_TEST_CASE(IndexTests) {
     Array arr;
     arr.pushBack("1");
@@ -69,6 +77,8 @@ BOOST_AUTO_TEST_CASE(IndexTests) {
     BOOST_CHECK(!arr.swapByIndex("???", 10));
 }
 
+
+// Тест на сериализацию и десериализацию данных
 BOOST_AUTO_TEST_CASE(SerializeDeserializeTest) {
     Array original;
     original.pushBack("first");
@@ -76,14 +86,11 @@ BOOST_AUTO_TEST_CASE(SerializeDeserializeTest) {
     original.pushBack("third");
     original.pushBack("fourth");
 
-    // Тестируем сериализацию
     BOOST_CHECK(original.serialize("test_array.bin"));
 
-    // Тестируем десериализацию
     Array loaded;
     BOOST_CHECK(loaded.deserialize("test_array.bin"));
 
-    // Проверяем, что данные совпадают
     BOOST_CHECK_EQUAL(original.length(), loaded.length());
     BOOST_CHECK_EQUAL(original.cap(), loaded.cap());
 
@@ -91,7 +98,6 @@ BOOST_AUTO_TEST_CASE(SerializeDeserializeTest) {
         BOOST_CHECK_EQUAL(original.getByIndex(i), loaded.getByIndex(i));
     }
 
-    // Проверяем работу с пустым массивом
     Array empty;
     BOOST_CHECK(empty.serialize("empty_array.bin"));
 
@@ -99,11 +105,12 @@ BOOST_AUTO_TEST_CASE(SerializeDeserializeTest) {
     BOOST_CHECK(emptyLoaded.deserialize("empty_array.bin"));
     BOOST_CHECK_EQUAL(emptyLoaded.length(), 0);
 
-    // Проверяем обработку ошибок (несуществующий файл)
     Array invalid;
     BOOST_CHECK(!invalid.deserialize("non_existent_file.bin"));
 }
 
+
+// Тест на сериализацию с операциями над массивом
 BOOST_AUTO_TEST_CASE(SerializeDeserializeWithOperationsTest) {
     Array arr;
     arr.pushBack("apple");
@@ -111,19 +118,16 @@ BOOST_AUTO_TEST_CASE(SerializeDeserializeWithOperationsTest) {
     arr.pushByIndex("orange", 1);
     arr.swapByIndex("grape", 0);
 
-    // Сериализуем после различных операций
     BOOST_CHECK(arr.serialize("complex_array.bin"));
 
     Array newArr;
     BOOST_CHECK(newArr.deserialize("complex_array.bin"));
 
-    // Проверяем корректность восстановленных данных
     BOOST_CHECK_EQUAL(newArr.length(), 3);
     BOOST_CHECK_EQUAL(newArr.getByIndex(0), "grape");
     BOOST_CHECK_EQUAL(newArr.getByIndex(1), "orange");
     BOOST_CHECK_EQUAL(newArr.getByIndex(2), "banana");
 
-    // Проверяем, что с восстановленным массивом можно работать
     BOOST_CHECK(newArr.pushBack("peach"));
     BOOST_CHECK_EQUAL(newArr.length(), 4);
     BOOST_CHECK_EQUAL(newArr.getByIndex(3), "peach");

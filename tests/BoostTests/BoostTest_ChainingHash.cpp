@@ -4,6 +4,7 @@
 
 BOOST_AUTO_TEST_SUITE(ChainingHashTests)
 
+// Тест на добавление элементов
 BOOST_AUTO_TEST_CASE(PutTest) {
     ChainingHash ch;
 
@@ -14,6 +15,8 @@ BOOST_AUTO_TEST_CASE(PutTest) {
     BOOST_CHECK(ch.put("2", "update"));
 }
 
+
+// Тест на получение элементов
 BOOST_AUTO_TEST_CASE(GetTest) {
     ChainingHash ch;
     BOOST_TEST(ch.get("1") == nullptr);
@@ -24,6 +27,8 @@ BOOST_AUTO_TEST_CASE(GetTest) {
     BOOST_TEST(*val == "one");
 }
 
+
+// Тест на удаление элементов
 BOOST_AUTO_TEST_CASE(RemoveTest) {
     ChainingHash ch(3);
     ch.put("1", "one");
@@ -43,6 +48,8 @@ BOOST_AUTO_TEST_CASE(RemoveTest) {
     BOOST_TEST(ch.get("21") == nullptr);
 }
 
+
+// Тест на вывод содержимого таблицы
 BOOST_AUTO_TEST_CASE(PrintTest) {
     ChainingHash oah;
     BOOST_CHECK_NO_THROW(oah.print());
@@ -58,6 +65,8 @@ BOOST_AUTO_TEST_CASE(PrintTest) {
     BOOST_CHECK_NO_THROW(smallTable.print());
 }
 
+
+// Тесты на создание таблиц с разной вместимостью, обновление существующих ключей, удаление элементов с коллизиями
 BOOST_AUTO_TEST_CASE(AdditionalTests) {
     {
         ChainingHash defaultTable;
@@ -88,6 +97,8 @@ BOOST_AUTO_TEST_CASE(AdditionalTests) {
     BOOST_TEST(collisionTable.get("4") == nullptr);
 }
 
+
+// Тест на сериализацию и десериализацию
 BOOST_AUTO_TEST_CASE(SerializeDeserializeTest) {
     ChainingHash original;
     original.put("apple", "red");
@@ -100,13 +111,14 @@ BOOST_AUTO_TEST_CASE(SerializeDeserializeTest) {
     ChainingHash loaded;
     BOOST_CHECK(loaded.deserialize("test_chaining.bin"));
 
-    // Проверяем данные
     BOOST_CHECK_EQUAL(*original.get("apple"), *loaded.get("apple"));
     BOOST_CHECK_EQUAL(*original.get("banana"), *loaded.get("banana"));
     BOOST_CHECK_EQUAL(*original.get("grape"), *loaded.get("grape"));
     BOOST_CHECK_EQUAL(*original.get("lemon"), *loaded.get("lemon"));
 }
 
+
+// Тест на сериализацию и десериализацию пустой таблицы
 BOOST_AUTO_TEST_CASE(SerializeDeserializeEmptyTest) {
     ChainingHash empty;
     BOOST_CHECK(empty.serialize("empty_chaining.bin"));
@@ -116,8 +128,10 @@ BOOST_AUTO_TEST_CASE(SerializeDeserializeEmptyTest) {
     BOOST_CHECK(loadedEmpty.get("anything") == nullptr);
 }
 
+
+// Тест на сериализацию и десериализацию таблицы с коллизиями
 BOOST_AUTO_TEST_CASE(SerializeDeserializeWithCollisionsTest) {
-    ChainingHash table(3); // Маленькая capacity для создания коллизий
+    ChainingHash table(3);
     table.put("cat", "animal");
     table.put("dog", "pet");
     table.put("bird", "fly");

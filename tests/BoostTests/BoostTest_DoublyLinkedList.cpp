@@ -4,6 +4,7 @@
 
 BOOST_AUTO_TEST_SUITE(DLLTests)
 
+// Тест на операции с пустым списком
 BOOST_AUTO_TEST_CASE(EmptyListOperations) {
     DoublyLinkedList dll;
 
@@ -18,6 +19,8 @@ BOOST_AUTO_TEST_CASE(EmptyListOperations) {
     BOOST_CHECK_NO_THROW(dll.deleteAfter("A"));
 }
 
+
+// Тест на вставку в начало и конец списка
 BOOST_AUTO_TEST_CASE(InsertHeadAndTail) {
     DoublyLinkedList dll;
 
@@ -40,6 +43,8 @@ BOOST_AUTO_TEST_CASE(InsertHeadAndTail) {
     BOOST_CHECK_EQUAL(dll.searchByValue("D"), 3);
 }
 
+
+// Тест на вставку до и после указанного элемента
 BOOST_AUTO_TEST_CASE(InsertBeforeAndAfter) {
     DoublyLinkedList dll;
     dll.insertAtTail("A");
@@ -76,6 +81,8 @@ BOOST_AUTO_TEST_CASE(InsertBeforeAndAfter) {
     BOOST_CHECK_EQUAL(dll.searchByValue("X"), 3);
 }
 
+
+// Тест на удаление головы и хвоста списка
 BOOST_AUTO_TEST_CASE(DeleteHeadAndTail) {
     DoublyLinkedList dll;
     dll.insertAtTail("A");
@@ -101,6 +108,8 @@ BOOST_AUTO_TEST_CASE(DeleteHeadAndTail) {
     BOOST_CHECK_NO_THROW(dll.deleteTail());
 }
 
+
+// Тест на удаление элемента по значению
 BOOST_AUTO_TEST_CASE(DeleteByValue) {
     DoublyLinkedList dll;
     dll.insertAtTail("A");
@@ -132,6 +141,8 @@ BOOST_AUTO_TEST_CASE(DeleteByValue) {
     BOOST_CHECK_EQUAL(dll.searchByValue("D"), 1);
 }
 
+
+// Тест на удаление до и после указанного элемента
 BOOST_AUTO_TEST_CASE(DeleteBeforeAndAfter) {
     DoublyLinkedList dll;
     dll.insertAtTail("A");
@@ -163,6 +174,8 @@ BOOST_AUTO_TEST_CASE(DeleteBeforeAndAfter) {
     BOOST_CHECK_EQUAL(dll.searchByValue("D"), -1);
 }
 
+
+// Тест на вывод списка в прямом и обратном порядке
 BOOST_AUTO_TEST_CASE(PrintTests) {
     DoublyLinkedList dll;
     dll.insertAtTail("1");
@@ -185,6 +198,8 @@ BOOST_AUTO_TEST_CASE(PrintTests) {
     }
 }
 
+
+// Тест на сериализацию и десериализацию списка
 BOOST_AUTO_TEST_CASE(SerializeDeserializeTest) {
     DoublyLinkedList original;
     original.insertAtTail("first");
@@ -196,7 +211,6 @@ BOOST_AUTO_TEST_CASE(SerializeDeserializeTest) {
     DoublyLinkedList loaded;
     BOOST_CHECK(loaded.deserialize("test_dll.bin"));
 
-    // Проверяем порядок элементов в прямом направлении
     BOOST_CHECK_EQUAL(original.searchByValue("first"), loaded.searchByValue("first"));
     BOOST_CHECK_EQUAL(original.searchByValue("second"), loaded.searchByValue("second"));
     BOOST_CHECK_EQUAL(original.searchByValue("third"), loaded.searchByValue("third"));

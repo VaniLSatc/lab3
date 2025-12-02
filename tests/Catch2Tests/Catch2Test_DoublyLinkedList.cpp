@@ -4,6 +4,7 @@
 #include "../../src/DLL/DoublyLinkedList.h"
 
 TEST_CASE("Doubly Linked List Tests", "[dll]") {
+    // Тест на операции с пустым списком
     SECTION("EmptyListOperations") {
         DoublyLinkedList dll;
 
@@ -18,6 +19,7 @@ TEST_CASE("Doubly Linked List Tests", "[dll]") {
         REQUIRE_NOTHROW(dll.deleteAfter("A"));
     }
 
+    // Тест на вставку в начало и конец списка
     SECTION("InsertHeadAndTail") {
         DoublyLinkedList dll;
 
@@ -40,6 +42,7 @@ TEST_CASE("Doubly Linked List Tests", "[dll]") {
         REQUIRE(dll.searchByValue("D") == 3);
     }
 
+    // Тест на вставку до и после указанного элемента
     SECTION("InsertBeforeAndAfter") {
         DoublyLinkedList dll;
         dll.insertAtTail("A");
@@ -76,6 +79,8 @@ TEST_CASE("Doubly Linked List Tests", "[dll]") {
         REQUIRE(dll.searchByValue("X") == 3);
     }
 
+
+    // Тест на удаление головы и хвоста списка
     SECTION("DeleteHeadAndTail") {
         DoublyLinkedList dll;
         dll.insertAtTail("A");
@@ -100,6 +105,8 @@ TEST_CASE("Doubly Linked List Tests", "[dll]") {
         REQUIRE_NOTHROW(dll.deleteTail());
     }
 
+
+    // Тест на удаление элемента по значению
     SECTION("DeleteByValue") {
         DoublyLinkedList dll;
         dll.insertAtTail("A");
@@ -131,6 +138,8 @@ TEST_CASE("Doubly Linked List Tests", "[dll]") {
         REQUIRE(dll.searchByValue("D") == 1);
     }
 
+
+    // Тест на удаление до и после указанного элемента
     SECTION("DeleteBeforeAndAfter") {
         DoublyLinkedList dll;
         dll.insertAtTail("A");
@@ -162,6 +171,8 @@ TEST_CASE("Doubly Linked List Tests", "[dll]") {
         REQUIRE(dll.searchByValue("D") == -1);
     }
 
+
+    // Тест на вывод списка в прямом и обратном порядке
     SECTION("PrintTests") {
         DoublyLinkedList dll;
         dll.insertAtTail("1");
@@ -195,7 +206,6 @@ TEST_CASE("Doubly Linked List Tests", "[dll]") {
         DoublyLinkedList loaded;
         REQUIRE(loaded.deserialize("test_dll.bin"));
 
-        // Проверяем порядок элементов в прямом направлении
         REQUIRE(original.searchByValue("first") == loaded.searchByValue("first"));
         REQUIRE(original.searchByValue("second") == loaded.searchByValue("second"));
         REQUIRE(original.searchByValue("third") == loaded.searchByValue("third"));

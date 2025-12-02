@@ -8,6 +8,19 @@ using namespace std;
 
 BOOST_AUTO_TEST_SUITE(StackTests)
 
+BOOST_AUTO_TEST_CASE(PushPopTest) {
+    Stack st;
+    st.push("10");
+    st.push("777");
+    st.push("smth");
+
+    BOOST_CHECK_EQUAL(st.top(), "smth");
+    BOOST_CHECK_EQUAL(st.pop(), "smth");
+    BOOST_CHECK_EQUAL(st.pop(), "777");
+}
+
+
+// Тест на печать стека
 BOOST_AUTO_TEST_CASE(PrintTest) {
     Stack st;
     OutputRedirect redirect;

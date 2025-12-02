@@ -9,6 +9,7 @@ protected:
     ChainingHash ch;
 };
 
+// Тест на добавление элементов
 TEST_F(ChainingHashTest, PutTest) {
     EXPECT_TRUE(ch.put("1", "one"));
     ch.put("2", "two");
@@ -17,6 +18,8 @@ TEST_F(ChainingHashTest, PutTest) {
     EXPECT_TRUE(ch.put("2", "update"));
 }
 
+
+// Тест на получение элементов
 TEST_F(ChainingHashTest, GetTest) {
     EXPECT_EQ(ch.get("1"), nullptr);
 
@@ -26,6 +29,8 @@ TEST_F(ChainingHashTest, GetTest) {
     EXPECT_EQ(*val, "one");
 }
 
+
+// Тест на удаление элементов
 TEST_F(ChainingHashTest, RemoveTest) {
     ChainingHash ch(3);
     ch.put("1", "one");
@@ -45,6 +50,8 @@ TEST_F(ChainingHashTest, RemoveTest) {
     EXPECT_EQ(ch.get("21"), nullptr);
 }
 
+
+// Тест на вывод содержимого таблицы
 TEST_F(ChainingHashTest, PrintTest) {
     ChainingHash oah;
     EXPECT_NO_THROW(oah.print());
@@ -60,6 +67,8 @@ TEST_F(ChainingHashTest, PrintTest) {
     EXPECT_NO_THROW(smallTable.print());
 }
 
+
+// Тесты на создание таблиц с разной вместимостью, обновление существующих ключей, удаление элементов с коллизиями
 TEST_F(ChainingHashTest, AdditionalTests) {
     {
         ChainingHash defaultTable;
@@ -90,6 +99,8 @@ TEST_F(ChainingHashTest, AdditionalTests) {
     EXPECT_EQ(collisionTable.get("4"), nullptr);
 }
 
+
+// Тест на сериализацию и десериализацию
 TEST_F(ChainingHashTest, SerializeDeserializeTest) {
     ChainingHash original;
     original.put("apple", "red");
@@ -102,13 +113,14 @@ TEST_F(ChainingHashTest, SerializeDeserializeTest) {
     ChainingHash loaded;
     EXPECT_TRUE(loaded.deserialize("test_chaining.bin"));
 
-    // Проверяем данные
     EXPECT_EQ(*original.get("apple"), *loaded.get("apple"));
     EXPECT_EQ(*original.get("banana"), *loaded.get("banana"));
     EXPECT_EQ(*original.get("grape"), *loaded.get("grape"));
     EXPECT_EQ(*original.get("lemon"), *loaded.get("lemon"));
 }
 
+
+// Тест на сериализацию и десериализацию пустой таблицы
 TEST_F(ChainingHashTest, SerializeDeserializeEmptyTest) {
     ChainingHash empty;
     EXPECT_TRUE(empty.serialize("empty_chaining.bin"));
@@ -118,8 +130,10 @@ TEST_F(ChainingHashTest, SerializeDeserializeEmptyTest) {
     EXPECT_EQ(loadedEmpty.get("anything"), nullptr);
 }
 
+
+// Тест на сериализацию и десериализацию таблицы с коллизиями
 TEST_F(ChainingHashTest, SerializeDeserializeWithCollisionsTest) {
-    ChainingHash table(3); // Маленькая capacity для создания коллизий
+    ChainingHash table(3);
     table.put("cat", "animal");
     table.put("dog", "pet");
     table.put("bird", "fly");

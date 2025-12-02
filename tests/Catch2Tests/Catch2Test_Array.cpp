@@ -4,6 +4,7 @@
 #include "../../src/Array/Array.h"
 
 TEST_CASE("Array Tests", "[array]") {
+    // Тест на основные операции: добавление в конец и удаление по индексу
     SECTION("PushBackDeleteTest") {
         Array arr;
         arr.pushBack("1");
@@ -19,6 +20,7 @@ TEST_CASE("Array Tests", "[array]") {
         REQUIRE_FALSE(arr.deleteByIndex(5));
     }
 
+    // Тест на автоматическое увеличение емкости
     SECTION("DoubleCapacityTest") {
         Array arr(3);
         arr.pushBack("1");
@@ -33,6 +35,7 @@ TEST_CASE("Array Tests", "[array]") {
         REQUIRE(arr.length() <= arr.cap());
     }
 
+    // Тест на вставку элемента по индексу
     SECTION("PushByIndexTest") {
         Array arr(5);
         OutputRedirect redirect;
@@ -47,6 +50,7 @@ TEST_CASE("Array Tests", "[array]") {
         REQUIRE(arr.length() <= arr.cap());
     }
 
+    // Тест на операции с индексами: замена элемента, получение элемента и вывод на печать
     SECTION("IndexTests") {
         Array arr;
         arr.pushBack("1");
@@ -69,6 +73,7 @@ TEST_CASE("Array Tests", "[array]") {
         REQUIRE_FALSE(arr.swapByIndex("???", 10));
     }
 
+    // Тест на сериализацию и десериализацию данных
     SECTION("SerializeDeserializeTest") {
         Array original;
         original.pushBack("first");
@@ -76,14 +81,11 @@ TEST_CASE("Array Tests", "[array]") {
         original.pushBack("third");
         original.pushBack("fourth");
 
-        // Тестируем сериализацию
         REQUIRE(original.serialize("test_array.bin"));
 
-        // Тестируем десериализацию
         Array loaded;
         REQUIRE(loaded.deserialize("test_array.bin"));
 
-        // Проверяем, что данные совпадают
         REQUIRE(original.length() == loaded.length());
         REQUIRE(original.cap() == loaded.cap());
 
@@ -91,7 +93,6 @@ TEST_CASE("Array Tests", "[array]") {
             REQUIRE(original.getByIndex(i) == loaded.getByIndex(i));
         }
 
-        // Проверяем работу с пустым массивом
         Array empty;
         REQUIRE(empty.serialize("empty_array.bin"));
 
@@ -99,11 +100,11 @@ TEST_CASE("Array Tests", "[array]") {
         REQUIRE(emptyLoaded.deserialize("empty_array.bin"));
         REQUIRE(emptyLoaded.length() == 0);
 
-        // Проверяем обработку ошибок (несуществующий файл)
         Array invalid;
         REQUIRE_FALSE(invalid.deserialize("non_existent_file.bin"));
     }
 
+    // Тест на сериализацию с операциями над массивом
     SECTION("SerializeDeserializeWithOperationsTest") {
         Array arr;
         arr.pushBack("apple");
@@ -111,19 +112,16 @@ TEST_CASE("Array Tests", "[array]") {
         arr.pushByIndex("orange", 1);
         arr.swapByIndex("grape", 0);
 
-        // Сериализуем после различных операций
         REQUIRE(arr.serialize("complex_array.bin"));
 
         Array newArr;
         REQUIRE(newArr.deserialize("complex_array.bin"));
 
-        // Проверяем корректность восстановленных данных
         REQUIRE(newArr.length() == 3);
         REQUIRE(newArr.getByIndex(0) == "grape");
         REQUIRE(newArr.getByIndex(1) == "orange");
         REQUIRE(newArr.getByIndex(2) == "banana");
 
-        // Проверяем, что с восстановленным массивом можно работать
         REQUIRE(newArr.pushBack("peach"));
         REQUIRE(newArr.length() == 4);
         REQUIRE(newArr.getByIndex(3) == "peach");

@@ -4,6 +4,8 @@
 
 BOOST_AUTO_TEST_SUITE(QueueTests)
 
+
+// Тест на базовые операции очереди: добавление и удаление
 BOOST_AUTO_TEST_CASE(EnqueueDequeueTests) {
     Queue q;
     q.enqueue("hello");
@@ -29,6 +31,8 @@ BOOST_AUTO_TEST_CASE(EnqueueDequeueTests) {
     }
 }
 
+
+// Тест на операции с пустой очередью
 BOOST_AUTO_TEST_CASE(EmptyQueueTests) {
     Queue q;
     q.enqueue("seeya");
@@ -45,6 +49,8 @@ BOOST_AUTO_TEST_CASE(EmptyQueueTests) {
     }
 }
 
+
+// Тест на сериализацию и десериализацию очереди
 BOOST_AUTO_TEST_CASE(SerializeDeserializeTest) {
     Queue original;
     original.enqueue("first");
@@ -56,12 +62,13 @@ BOOST_AUTO_TEST_CASE(SerializeDeserializeTest) {
     Queue loaded;
     BOOST_CHECK(loaded.deserialize("test_queue.bin"));
 
-    // Проверяем порядок FIFO
     BOOST_CHECK_EQUAL(original.dequeue(), loaded.dequeue());
     BOOST_CHECK_EQUAL(original.dequeue(), loaded.dequeue());
     BOOST_CHECK_EQUAL(original.dequeue(), loaded.dequeue());
     BOOST_CHECK(original.length() == 0 && loaded.length() == 0);
 }
+
+
 
 BOOST_AUTO_TEST_CASE(SerializeDeserializeEmptyTest) {
     Queue empty;
@@ -71,7 +78,6 @@ BOOST_AUTO_TEST_CASE(SerializeDeserializeEmptyTest) {
     BOOST_CHECK(loadedEmpty.deserialize("empty_queue.bin"));
     BOOST_CHECK_EQUAL(loadedEmpty.length(), 0);
 
-    // Проверяем ошибку загрузки
     Queue invalid;
     BOOST_CHECK(!invalid.deserialize("non_existent.bin"));
 }

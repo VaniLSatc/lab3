@@ -4,6 +4,7 @@
 
 BOOST_AUTO_TEST_SUITE(BinaryTreeTests)
 
+// Тест на вставку узлов и проверку обходов дерева
 BOOST_AUTO_TEST_CASE(InsertTests) {
     Tree fbt;
 
@@ -35,6 +36,8 @@ BOOST_AUTO_TEST_CASE(InsertTests) {
     BOOST_CHECK(!fbt.insertNode(20));
 }
 
+
+// Тест на поиск узлов и проверку свойства Full Binary Tree
 BOOST_AUTO_TEST_CASE(SearchIsFullTests) {
     Tree fbt;
     fbt.insertNode(27);
@@ -53,6 +56,8 @@ BOOST_AUTO_TEST_CASE(SearchIsFullTests) {
     BOOST_CHECK(!fbt.searchNode(100));
 }
 
+
+// Тест на сериализацию и десериализацию дерева
 BOOST_AUTO_TEST_CASE(SerializeDeserializeTest) {
     Tree original;
     original.insertNode(50);
@@ -66,7 +71,6 @@ BOOST_AUTO_TEST_CASE(SerializeDeserializeTest) {
     Tree loaded;
     BOOST_CHECK(loaded.deserialize("test_tree.bin"));
 
-    // Проверяем структуру дерева
     BOOST_CHECK(loaded.searchNode(50));
     BOOST_CHECK(loaded.searchNode(30));
     BOOST_CHECK(loaded.searchNode(70));
@@ -75,6 +79,8 @@ BOOST_AUTO_TEST_CASE(SerializeDeserializeTest) {
     BOOST_CHECK(!loaded.searchNode(100));
 }
 
+
+// Тест на сериализацию и десериализацию пустого дерева
 BOOST_AUTO_TEST_CASE(SerializeDeserializeEmptyTest) {
     Tree empty;
     BOOST_CHECK(empty.serialize("empty_tree.bin"));
@@ -83,6 +89,8 @@ BOOST_AUTO_TEST_CASE(SerializeDeserializeEmptyTest) {
     BOOST_CHECK(loadedEmpty.deserialize("empty_tree.bin"));
     BOOST_CHECK(!loadedEmpty.searchNode(50));
 }
+
+
 
 BOOST_AUTO_TEST_CASE(SerializeDeserializeComplexTest) {
     Tree tree;
@@ -99,7 +107,6 @@ BOOST_AUTO_TEST_CASE(SerializeDeserializeComplexTest) {
     Tree loaded;
     BOOST_CHECK(loaded.deserialize("complex_tree.bin"));
 
-    // Проверяем обходы
     {
         OutputRedirect redirect;
         tree.inOrder();

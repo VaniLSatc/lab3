@@ -4,6 +4,8 @@
 
 BOOST_AUTO_TEST_SUITE(SLLTests)
 
+
+// Тест на вставку в начало и конец списка
 BOOST_AUTO_TEST_CASE(InsertAtHeadTailTest) {
     SinglyLinkedList sll;
     sll.insertAtHead("1");
@@ -21,6 +23,8 @@ BOOST_AUTO_TEST_CASE(InsertAtHeadTailTest) {
     }
 }
 
+
+// Тест на вставку до указанного элемента
 BOOST_AUTO_TEST_CASE(InsertBeforeTests) {
     SinglyLinkedList sll;
     {
@@ -53,6 +57,8 @@ BOOST_AUTO_TEST_CASE(InsertBeforeTests) {
     }
 }
 
+
+// Тест на вставку после указанного элемента
 BOOST_AUTO_TEST_CASE(InsertAfterTests) {
     SinglyLinkedList sll;
     {
@@ -79,6 +85,9 @@ BOOST_AUTO_TEST_CASE(InsertAfterTests) {
     }
 }
 
+
+// Комплексный тест на удаление из односвязного списка
+// Проверяет все виды удаления
 BOOST_AUTO_TEST_CASE(DeleteTests) {
     SinglyLinkedList sll;
     {
@@ -138,6 +147,8 @@ BOOST_AUTO_TEST_CASE(DeleteTests) {
     }
 }
 
+
+// Тест на поиск элементов в списке
 BOOST_AUTO_TEST_CASE(SearchTests) {
     SinglyLinkedList sll;
 
@@ -154,6 +165,8 @@ BOOST_AUTO_TEST_CASE(SearchTests) {
     BOOST_CHECK_EQUAL(foundElement, -1);
 }
 
+
+// Тест на сериализацию и десериализацию списка
 BOOST_AUTO_TEST_CASE(SerializeDeserializeTest) {
     SinglyLinkedList original;
     original.insertAtTail("first");
@@ -165,7 +178,6 @@ BOOST_AUTO_TEST_CASE(SerializeDeserializeTest) {
     SinglyLinkedList loaded;
     BOOST_CHECK(loaded.deserialize("test_sll.bin"));
 
-    // Проверяем порядок элементов
     BOOST_CHECK_EQUAL(original.searchByValue("first"), loaded.searchByValue("first"));
     BOOST_CHECK_EQUAL(original.searchByValue("second"), loaded.searchByValue("second"));
     BOOST_CHECK_EQUAL(original.searchByValue("third"), loaded.searchByValue("third"));
