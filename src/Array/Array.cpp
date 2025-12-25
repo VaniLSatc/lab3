@@ -138,4 +138,3 @@ bool Array::deserialize(const string& filename) {
     file.close();
     return true;
 }
-

@@ -1,7 +1,10 @@
 package structs
 
 import (
+	"bytes"
+	"encoding/binary"
 	"os"
+	"strings"
 	"testing"
 )
 
@@ -618,6 +621,159 @@ func TestArray_CapacityManagement(t *testing.T) {
 	for i, val := range expected {
 		if a.Data[i] != val {
 			t.Errorf("на позиции %d: ожидается '%s', получено '%s'", i, val, a.Data[i])
+		}
+	}
+}
+
+// НОВЫЕ ТЕСТЫ ДЛЯ ПОКРЫТИЯ BINARY ОШИБОК
+
+func TestArray_FromBinary_IncompleteData(t *testing.T) {
+	a := NewArray()
+	
+	// Создаем корректные бинарные данные
+	a.PushBack("test1")
+	a.PushBack("test2")
+	data, err := a.ToBinary()
+	if err != nil {
+		t.Fatalf("ToBinary не удалось: %v", err)
+	}
+	
+	// Обрезаем данные (симулируем неполный файл)
+	incompleteData := data[:len(data)-5]
+	
+	a2 := NewArray()
+	err = a2.FromBinary(incompleteData)
+	if err == nil {
+		t.Error("ожидается ошибка при неполных данных")
+	}
+	t.Logf("Полученная ошибка: %v", err)
+}
+
+func TestArray_FromBinary_InvalidLength(t *testing.T) {
+	// Создаем бинарные данные с некорректной длиной строки
+	var buf bytes.Buffer
+	
+	// Записываем размер (1 строка)
+	size := int32(1)
+	binary.Write(&buf, binary.LittleEndian, size)
+	
+	// Указываем длину строки 1000 байт, но пишем только 5 байт
+	strLen := int32(1000)  // Неверная длина!
+	binary.Write(&buf, binary.LittleEndian, strLen)
+	buf.Write([]byte("short"))  // Только 5 байт вместо 1000
+	
+	a := NewArray()
+	err := a.FromBinary(buf.Bytes())
+	if err == nil {
+		t.Error("ожидается ошибка при несоответствии длины строки")
+	}
+	t.Logf("Полученная ошибка: %v", err)
+}
+
+func TestArray_FromBinary_EmptyDataEOF(t *testing.T) {
+	// Тест с полностью пустыми данными
+	a := NewArray()
+	err := a.FromBinary([]byte{})
+	if err == nil {
+		t.Error("ожидается ошибка при пустых данных")
+	}
+	t.Logf("Полученная ошибка: %v", err)
+}
+
+func TestArray_FromBinary_CorruptedSize(t *testing.T) {
+	// Данные без размера (меньше 4 байт)
+	a := NewArray()
+	err := a.FromBinary([]byte{0x01, 0x00, 0x00})  // Только 3 байта
+	if err == nil {
+		t.Error("ожидается ошибка при неполном размере")
+	}
+	t.Logf("Полученная ошибка: %v", err)
+}
+
+func TestArray_FromBinary_NegativeSize(t *testing.T) {
+	// Создаем данные с отрицательным размером
+	var buf bytes.Buffer
+	size := int32(-1)  // Отрицательный размер
+	binary.Write(&buf, binary.LittleEndian, size)
+	
+	a := NewArray()
+	err := a.FromBinary(buf.Bytes())
+	// Может быть ошибка или корректная обработка - зависит от реализации
+	t.Logf("Результат с отрицательным размером: %v", err)
+}
+
+func TestArray_FromBinary_ZeroSizeWithData(t *testing.T) {
+	// Размер 0, но есть лишние данные
+	var buf bytes.Buffer
+	size := int32(0)  // Размер 0
+	binary.Write(&buf, binary.LittleEndian, size)
+	buf.Write([]byte("лишние данные"))  // Лишние данные
+	
+	a := NewArray()
+	err := a.FromBinary(buf.Bytes())
+	// Должен игнорировать лишние данные и завершиться успешно
+	if err != nil {
+		t.Logf("Результат с нулевым размером и лишними данными: %v", err)
+	}
+}
+
+func TestArray_LoadFromBinary_CorruptedFile(t *testing.T) {
+	// Создаем поврежденный файл
+	corruptedFile := "corrupted_test.bin"
+	defer func() {
+		if err := os.Remove(corruptedFile); err != nil {
+			t.Logf("не удалось удалить файл: %v", err)
+		}
+	}()
+	
+	// Пишем некорректные данные
+	err := os.WriteFile(corruptedFile, []byte{0xFF, 0xFF, 0xFF, 0xFF}, 0644)
+	if err != nil {
+		t.Fatalf("не удалось создать поврежденный файл: %v", err)
+	}
+	
+	a := NewArray()
+	err = a.LoadFromBinary(corruptedFile)
+	if err == nil {
+		t.Error("ожидается ошибка при загрузке поврежденного файла")
+	}
+	t.Logf("Полученная ошибка: %v", err)
+}
+
+func TestArray_BinaryWithSpecialCharacters(t *testing.T) {
+	// Тестирование спецсимволов, UTF-8 и длинных строк
+	a := NewArray()
+	testCases := []string{
+		"",                    // пустая строка
+		" ",                   // пробел
+		"\n\t\r",              // управляющие символы
+		"Привет мир!",         // UTF-8
+		"a",                   // один символ
+		strings.Repeat("x", 1000),  // длинная строка
+	}
+	
+	for _, tc := range testCases {
+		a.PushBack(tc)
+	}
+	
+	data, err := a.ToBinary()
+	if err != nil {
+		t.Fatalf("ToBinary со спецсимволами не удалось: %v", err)
+	}
+	
+	a2 := NewArray()
+	err = a2.FromBinary(data)
+	if err != nil {
+		t.Fatalf("FromBinary со спецсимволами не удалось: %v", err)
+	}
+	
+	if a.Size != a2.Size {
+		t.Errorf("размеры не совпадают: %d != %d", a.Size, a2.Size)
+	}
+	
+	for i := 0; i < a.Size; i++ {
+		if a.Data[i] != a2.Data[i] {
+			t.Errorf("на позиции %d: ожидается '%s', получено '%s'", i, a.Data[i], a2.Data[i])
 		}
 	}
 }

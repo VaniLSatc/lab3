@@ -1,0 +1,2 @@
+# Hashes of file build rules.
+044fb0c49bc36847f82355ccd352eda8 CMakeFiles/clang-tidy-all

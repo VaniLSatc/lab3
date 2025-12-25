@@ -1,0 +1,6 @@
+/home/kovalev/Рабочий стол/Programming/lab3/build/CMakeFiles/clang-tidy-all.dir
+/home/kovalev/Рабочий стол/Programming/lab3/build/CMakeFiles/BoostTest.dir
+/home/kovalev/Рабочий стол/Programming/lab3/build/CMakeFiles/GoogleTest.dir
+/home/kovalev/Рабочий стол/Programming/lab3/build/CMakeFiles/Catch2Test.dir
+/home/kovalev/Рабочий стол/Programming/lab3/build/CMakeFiles/edit_cache.dir
+/home/kovalev/Рабочий стол/Programming/lab3/build/CMakeFiles/rebuild_cache.dir

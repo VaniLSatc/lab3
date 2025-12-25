@@ -227,6 +227,9 @@ func (a *Array) FromBinary(data []byte) error {
 		return fmt.Errorf("ошибка чтения размера массива: %w", err)
 	}
 
+	if size < 0 {
+    return fmt.Errorf("некорректный размер массива: %d", size)
+	}
 	// Обновляем Size и создаем новый слайс Data
 	a.Size = int(size)
 	// Устанавливаем Capacity равным Size для начала

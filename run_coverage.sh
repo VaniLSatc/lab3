@@ -52,5 +52,5 @@ lcov -r total.info \
 
   -o total.info
 genhtml total.info --output-directory $REPORT_DIR
-cp -r $REPORT_DIR /home/suomess/CLionProjects/nstu_lab3_3/reports
+cp -r $REPORT_DIR ../reports 2>/dev/null || true
 
